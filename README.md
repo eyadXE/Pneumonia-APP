@@ -1,4 +1,4 @@
-# 🫁 Lung Disease Detection from Chest X-Rays
+#  Lung Disease Detection from Chest X-Rays
 ### A Comparative Deep Learning Study — CS363 Machine Learning, October University MSA
 
 > **Instructors:** Assoc Prof. Nermin Abd El-Wahab · Dr. Ebtsam El-Hussany  
