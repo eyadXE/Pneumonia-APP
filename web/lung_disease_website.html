@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lung Disease Detection — CS363 ML Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080c10;
+  --bg2:       #0e1318;
+  --bg3:       #141b22;
+  --surface:   #1a2330;
+  --border:    rgba(99,210,190,0.12);
+  --border2:   rgba(99,210,190,0.25);
+  --teal:      #63d2be;
+  --teal2:     #3fb8a2;
+  --amber:     #f0a94e;
+  --red:       #e8685a;
+  --green:     #6dbe8d;
+  --blue:      #5ba8e8;
+  --muted:     #5a7080;
+  --text:      #c8dce8;
+  --text2:     #8aaabb;
+  --heading:   #e8f4f8;
+  --mono:      'DM Mono', monospace;
+  --sans:      'DM Sans', sans-serif;
+  --display:   'Syne', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-weight:300;
+  font-size:15px;
+  line-height:1.75;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(8,12,16,0.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:56px;
+}
+.nav-brand{
+  font-family:var(--display);font-size:13px;font-weight:700;
+  color:var(--teal);letter-spacing:.12em;text-transform:uppercase;
+}
+.nav-links{display:flex;gap:.2rem;}
+.nav-links a{
+  font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text2);text-decoration:none;padding:6px 11px;border-radius:4px;
+  transition:color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--teal);background:rgba(99,210,190,0.07);}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:7rem 2.5rem 4rem;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 40%, rgba(99,210,190,0.06) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(91,168,232,0.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-tag{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--teal);border:1px solid var(--border2);
+  display:inline-block;padding:5px 14px;border-radius:3px;margin-bottom:2rem;
+}
+.hero h1{
+  font-family:var(--display);font-size:clamp(2.8rem,6vw,5rem);
+  font-weight:800;color:var(--heading);line-height:1.05;
+  max-width:820px;margin-bottom:1.5rem;
+}
+.hero h1 span{color:var(--teal);}
+.hero-sub{
+  font-size:16px;color:var(--text2);max-width:560px;
+  line-height:1.8;margin-bottom:2.5rem;
+}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:2rem;
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+}
+.hero-meta strong{color:var(--text2);}
+.hero-stats{
+  display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:3.5rem;
+  padding-top:2rem;border-top:1px solid var(--border);
+}
+.stat{text-align:left;}
+.stat-num{
+  font-family:var(--display);font-size:2.4rem;font-weight:800;
+  color:var(--teal);line-height:1;
+}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.05em;}
+
+/* ── SECTION ── */
+section{padding:5rem 2.5rem;max-width:1100px;margin:0 auto;}
+.section-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:.8rem;
+}
+h2{
+  font-family:var(--display);font-size:clamp(1.6rem,3vw,2.4rem);
+  font-weight:700;color:var(--heading);margin-bottom:1.5rem;line-height:1.2;
+}
+h3{
+  font-family:var(--display);font-size:1.15rem;font-weight:600;
+  color:var(--heading);margin-bottom:.8rem;
+}
+p{margin-bottom:1rem;color:var(--text);}
+.divider{
+  width:100%;height:1px;background:var(--border);
+  margin:0;
+}
+
+/* ── TEAM STRIP ── */
+.team-grid{
+  display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;
+}
+.team-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:.9rem 1.2rem;flex:1;min-width:160px;
+}
+.team-card .name{font-weight:500;color:var(--heading);font-size:14px;}
+.team-card .id{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;}
+.team-card .role{
+  font-size:11px;color:var(--teal);margin-top:6px;
+  font-family:var(--mono);letter-spacing:.04em;
+}
+.lead-badge{
+  display:inline-block;background:rgba(99,210,190,0.12);
+  color:var(--teal);font-size:9px;font-family:var(--mono);
+  letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;
+  margin-left:8px;vertical-align:middle;
+}
+
+/* ── DATASET ── */
+.class-table{width:100%;border-collapse:collapse;margin:1.5rem 0;}
+.class-table th{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);text-align:left;
+  padding:8px 14px;border-bottom:1px solid var(--border2);
+}
+.class-table td{
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.class-table tr:last-child td{border-bottom:none;}
+.badge{
+  display:inline-block;font-size:11px;font-family:var(--mono);
+  padding:3px 9px;border-radius:3px;font-weight:500;
+}
+.badge-n{background:rgba(109,190,141,0.15);color:var(--green);}
+.badge-l{background:rgba(240,169,78,0.15);color:var(--amber);}
+.badge-c{background:rgba(232,104,90,0.15);color:var(--red);}
+.badge-v{background:rgba(91,168,232,0.15);color:var(--blue);}
+
+/* ── PIPELINE ── */
+.pipeline{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1.5rem 0;}
+.pipe-step{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:.6rem 1rem;font-size:13px;
+  color:var(--text2);font-family:var(--mono);
+  display:flex;align-items:center;gap:.5rem;
+}
+.pipe-step .n{
+  background:var(--teal);color:var(--bg);
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;flex-shrink:0;
+}
+.pipe-arrow{color:var(--muted);font-size:14px;}
+
+/* ── MODEL CARDS ── */
+.model-grid{display:grid;gap:1.5rem;margin-top:1.5rem;}
+.model-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.model-card.novel{border-color:rgba(99,210,190,0.35);}
+.model-header{
+  padding:1.5rem 1.8rem 1.2rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;
+}
+.model-num{
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;
+}
+.model-name{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--heading);}
+.model-badge{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;padding:4px 10px;border-radius:4px;flex-shrink:0;
+}
+.mb-baseline{background:rgba(90,112,128,0.2);color:var(--muted);}
+.mb-novel{background:rgba(99,210,190,0.12);color:var(--teal);}
+.model-body{padding:1.5rem 1.8rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:680px){.model-body{grid-template-columns:1fr;}}
+.model-desc{font-size:14px;line-height:1.75;color:var(--text2);grid-column:1/-1;}
+.hparam-list{list-style:none;}
+.hparam-list li{
+  display:flex;justify-content:space-between;
+  font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);
+}
+.hparam-list li:last-child{border:none;}
+.hparam-list .k{color:var(--muted);font-family:var(--mono);font-size:12px;}
+.hparam-list .v{color:var(--text);font-weight:500;}
+.acc-chip{
+  font-family:var(--display);font-size:2rem;font-weight:800;
+  color:var(--teal);line-height:1;
+}
+.acc-label{font-size:11px;font-family:var(--mono);color:var(--muted);margin-top:3px;letter-spacing:.08em;}
+
+/* ── CBAM diagram ── */
+.cbam-flow{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1rem;margin:1.5rem 0;
+}
+.cbam-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:1.1rem;
+}
+.cbam-block .cb-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:.5rem;
+}
+.cbam-block .cb-title{font-size:13px;font-weight:500;color:var(--heading);margin-bottom:.5rem;}
+.cbam-block .cb-desc{font-size:12px;color:var(--text2);line-height:1.6;}
+.math-block{
+  font-family:var(--mono);font-size:12px;
+  background:rgba(0,0,0,0.35);border-left:2px solid var(--teal);
+  padding:.7rem 1rem;border-radius:0 6px 6px 0;
+  color:var(--teal);margin:.8rem 0;line-height:1.9;
+}
+
+/* ── RESULTS TABLE ── */
+.results-table{width:100%;border-collapse:collapse;margin:1.5rem 0;}
+.results-table th{
+  font-family:var(--mono);font-size:10px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--muted);padding:10px 16px;
+  border-bottom:1px solid var(--border2);text-align:left;
+}
+.results-table td{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.results-table tbody tr:hover{background:rgba(99,210,190,0.03);}
+.results-table .best{color:var(--teal);font-weight:500;}
+.results-table .model-col{
+  font-family:var(--mono);font-size:12px;color:var(--text2);
+}
+.best-row td{background:rgba(99,210,190,0.04);}
+
+/* ── IMAGE GRID ── */
+.img-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;margin:1.5rem 0;}
+.cm-grid{display:grid;grid-template-columns:1fr;gap:1.25rem;margin:1.5rem 0;}
+.img-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.img-card img{
+  width:100%;aspect-ratio:827/217;object-fit:contain;
+  background:var(--surface);display:block;
+}
+.img-placeholder{
+  width:100%;aspect-ratio:827/217;
+  background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.5rem;
+}
+.img-placeholder .ph-icon{font-size:2rem;opacity:.3;}
+.img-placeholder .ph-name{
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  letter-spacing:.06em;
+}
+.img-label{
+  padding:.75rem 1rem;
+  font-size:12px;font-family:var(--mono);color:var(--text2);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.img-label span{font-size:10px;color:var(--muted);}
+
+/* ── XAI SECTION ── */
+.xai-intro{
+  background:linear-gradient(135deg,rgba(99,210,190,0.06),rgba(91,168,232,0.04));
+  border:1px solid rgba(99,210,190,0.2);
+  border-radius:12px;padding:1.8rem;margin:1.5rem 0;
+}
+.xai-intro h3{color:var(--teal);margin-bottom:.75rem;}
+.xai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin:1.5rem 0;}
+.xai-card{
+  background:var(--bg2);border:1px solid rgba(99,210,190,0.2);
+  border-radius:12px;overflow:hidden;
+}
+.xai-card img{
+  width:100%;aspect-ratio:827/217;object-fit:contain;background:var(--surface);display:block;
+}
+.xai-placeholder{
+  width:100%;aspect-ratio:827/217;background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
+  position:relative;
+}
+.xai-placeholder::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(99,210,190,0.08),transparent);
+}
+.xai-placeholder .ph-icon{font-size:2.5rem;opacity:.25;position:relative;z-index:1;}
+.xai-placeholder .ph-name{
+  font-family:var(--mono);font-size:12px;color:var(--teal);
+  opacity:.6;position:relative;z-index:1;
+}
+.xai-card-body{padding:1.1rem 1.2rem;}
+.xai-card-body h4{font-size:13px;font-weight:500;color:var(--heading);margin-bottom:.4rem;}
+.xai-card-body p{font-size:12.5px;color:var(--text2);line-height:1.65;margin:0;}
+.xai-num{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:.4rem;
+}
+
+/* ── LIT REVIEW ── */
+.lit-cards{display:grid;gap:1rem;margin-top:1.25rem;}
+.lit-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:1.3rem 1.5rem;
+}
+.lit-card .lit-meta{
+  font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.5rem;
+}
+.lit-card h3{font-size:1rem;margin-bottom:.6rem;}
+.lit-card p{font-size:13.5px;color:var(--text2);margin-bottom:.5rem;}
+.lit-tag{
+  display:inline-block;font-size:10px;font-family:var(--mono);
+  padding:2px 8px;border-radius:3px;margin-right:4px;margin-top:4px;
+}
+.lt-acc{background:rgba(109,190,141,0.12);color:var(--green);}
+.lt-lim{background:rgba(240,169,78,0.12);color:var(--amber);}
+.lt-rel{background:rgba(91,168,232,0.12);color:var(--blue);}
+
+/* ── CONFUSION MATRIX SECTION ── */
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin:1.5rem 0;}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:2.5rem;text-align:center;
+  font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;
+}
+footer strong{color:var(--text2);}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:none;}
+
+code{
+  font-family:var(--mono);font-size:12px;
+  background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:3px;
+  color:var(--teal);
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-brand">LungAI &mdash; CS363</div>
+  <div class="nav-links">
+    <a href="#dataset">Dataset</a>
+    <a href="#preprocessing">Preprocessing</a>
+    <a href="#models">Models</a>
+    <a href="#results">Results</a>
+    <a href="#xai">XAI</a>
+    <a href="#literature">Literature</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-tag">Machine Learning · CS363 · October University MSA</div>
+  <h1>Lung Disease<br><span>Detection</span> from<br>Chest X-Rays</h1>
+  <p class="hero-sub">
+    A deep learning benchmark comparing five architectures for four-class classification
+    of COVID-19, Viral Pneumonia, Lung Opacity, and Normal chest X-ray images.
+    Our novel EfficientNet-B3 + CBAM model achieves 97.34% accuracy with built-in XAI.
+  </p>
+  <div class="hero-meta">
+    <div><strong>Instructor</strong><br>Assoc Prof. Nermin Abd El-Wahab<br>Dr. Ebtsam El-Hussany</div>
+    <div><strong>Course</strong><br>Machine Learning — CS363</div>
+    <div><strong>Dataset</strong><br>COVID-19 Radiography Database<br>21,165 CXR Images</div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">97.34%</div><div class="stat-label">Best accuracy (EfficientNet+CBAM)</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Models benchmarked</div></div>
+    <div class="stat"><div class="stat-num">34K</div><div class="stat-label">Images after augmentation</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Disease classes</div></div>
+  </div>
+</div>
+
+<!-- ── TEAM ── -->
+<div style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <section style="padding:3rem 2.5rem;">
+    <div class="section-tag">Team</div>
+    <h2>Project Members</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="name">Eyad Magdy <span class="lead-badge">Lead</span></div>
+        <div class="id">245479</div>
+        <div class="role">EfficientNet-B3 + CBAM</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Adel Sobhy</div>
+        <div class="id">240095</div>
+        <div class="role">VGG16</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Hana Ayman</div>
+        <div class="id">240245</div>
+        <div class="role">ResNet18</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Mohamed Salah</div>
+        <div class="id">247151</div>
+        <div class="role">DenseNet121</div>
+      </div>
+      <div class="team-card">
+        <div class="name">Serag Eldin</div>
+        <div class="id">245083</div>
+        <div class="role">LNet</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── DATASET ── -->
+<section id="dataset" class="reveal">
+  <div class="section-tag">Section 01</div>
+  <h2>Dataset</h2>
+  <p>
+    The <strong style="color:var(--heading)">COVID-19 Radiography Database</strong> was compiled by researchers at Qatar University and the University of Dhaka, in collaboration with medical doctors from Pakistan and Malaysia. It is publicly available on Kaggle and contains chest X-ray images in PNG format at 299×299 pixels.
+  </p>
+
+  <table class="class-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>Original Count</th>
+        <th>After Augmentation</th>
+        <th>Primary Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-n">Normal</span></td>
+        <td>10,192</td>
+        <td>10,192</td>
+        <td>RSNA (8,851) + Kaggle (1,341)</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-l">Lung Opacity</span></td>
+        <td>6,012</td>
+        <td>8,000</td>
+        <td>RSNA CXR Dataset</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-c">COVID-19</span></td>
+        <td>3,616</td>
+        <td>8,000</td>
+        <td>padchest, GitHub, SIRM, Kaggle</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-v">Viral Pneumonia</span></td>
+        <td>1,345</td>
+        <td>8,000</td>
+        <td>Chest X-Ray Images (Kaggle)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:13.5px;color:var(--text2);">
+    The most significant challenge is class imbalance: Normal cases outnumber Viral Pneumonia by 7.6:1. A second challenge is the heterogeneous sourcing of COVID-19 images from seven distinct repositories with differing scanners and protocols, introducing domain shift. Viral Pneumonia and COVID-19 also share overlapping radiological patterns — bilateral ground-glass opacities — making fine-grained differentiation inherently difficult.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── PREPROCESSING ── -->
+<section id="preprocessing" class="reveal">
+  <div class="section-tag">Section 02</div>
+  <h2>Data Preprocessing</h2>
+  <p>
+    A single unified pipeline was applied across <em>all five models</em> to ensure performance differences are attributable to architecture alone, not data handling. This directly addresses the fair-comparison gap identified in Siddiqi &amp; Javaid (2024).
+  </p>
+
+  <div class="pipeline">
+    <div class="pipe-step"><span class="n">1</span>Load &amp; BGR→Gray</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">2</span>Augment minorities</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">3</span>Resize 224×224</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">4</span>Random flip + affine</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">5</span>Normalize</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">6</span>Tensor + label encode</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><span class="n">7</span>Stratified split 70/15/15</div>
+  </div>
+
+  <p style="font-size:13.5px;color:var(--text2);margin-top:1rem;">
+    Augmentation is clinically conservative: <code>RandomHorizontalFlip(p=0.5)</code> is valid as left-right lung appearance is symmetric for classification purposes. <code>RandomRotation(±10°)</code> and <code>RandomAffine(translate=5%, scale=95–105%)</code> reflect realistic patient positioning variation without introducing implausible artefacts. Labels are encoded as
+    <code>Normal=0</code>, <code>Lung_Opacity=1</code>, <code>COVID=2</code>, <code>Viral Pneumonia=3</code>.
+    DataLoaders use <code>batch_size=32</code> with shuffling on train only.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── MODELS ── -->
+<section id="models" class="reveal">
+  <div class="section-tag">Section 03</div>
+  <h2>Implemented Models</h2>
+  <p>Five models trained under identical conditions. All use Adam optimiser, CrossEntropyLoss, 10 epochs, batch size 32.</p>
+
+  <div class="model-grid">
+
+    <!-- LNet -->
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-num">Model 01 · Serag Eldin</div>
+          <div class="model-name">LNet</div>
+        </div>
+        <div class="model-badge mb-baseline">Baseline</div>
+      </div>
+      <div class="model-body">
+        <p class="model-desc">
+          A lightweight custom CNN trained from scratch, inspired by LightPneumoNet. Four convolutional blocks with progressively increasing filter depth (16→32→64→128), using 5×5 kernels in early blocks and 3×3 in deeper blocks, each followed by MaxPooling and ReLU. Two fully-connected Dense layers with Dropout(0.2) form the classification head. ~400K trainable parameters — 200× more efficient than DenseNet201.
+        </p>
+        <div>
+          <h3>Hyperparameters</h3>
+          <ul class="hparam-list">
+            <li><span class="k">Pretrained</span><span class="v">None (from scratch)</span></li>
+            <li><span class="k">LR</span><span class="v">1e-3</span></li>
+            <li><span class="k">Dropout</span><span class="v">0.2</span></li>
+            <li><span class="k">Loss</span><span class="v">CrossEntropyLoss</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="acc-chip">91.26%</div>
+          <div class="acc-label">Test Accuracy</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--muted);">
+            F1: 91.19% · Inference: 3.47ms
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DenseNet121 -->
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-num">Model 02 · Mohamed Salah</div>
+          <div class="model-name">DenseNet121</div>
+        </div>
+        <div class="model-badge mb-baseline">Transfer Learning</div>
+      </div>
+      <div class="model-body">
+        <p class="model-desc">
+          Each layer receives feature maps from <em>all</em> preceding layers: x<sub>l</sub> = H<sub>l</sub>([x<sub>0</sub>, x<sub>1</sub>, …, x<sub>l-1</sub>]). This dense connectivity maximises feature reuse, combats vanishing gradients, and requires far fewer parameters than architectures of comparable depth. 121 layers, ~7.9M parameters. The final layer is replaced with a 4-class head.
+        </p>
+        <div>
+          <h3>Hyperparameters</h3>
+          <ul class="hparam-list">
+            <li><span class="k">Pretrained</span><span class="v">ImageNet</span></li>
+            <li><span class="k">LR</span><span class="v">1e-4</span></li>
+            <li><span class="k">Fine-tuning</span><span class="v">All layers</span></li>
+            <li><span class="k">Loss</span><span class="v">CrossEntropyLoss</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="acc-chip">97.31%</div>
+          <div class="acc-label">Test Accuracy</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--muted);">
+            F1: 97.30% · Inference: 4.53ms
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ResNet18 -->
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-num">Model 03 · Hana Ayman</div>
+          <div class="model-name">ResNet18</div>
+        </div>
+        <div class="model-badge mb-baseline">Transfer Learning</div>
+      </div>
+      <div class="model-body">
+        <p class="model-desc">
+          Residual (skip) connections: y = F(x, {W<sub>i</sub>}) + x, allowing gradients to flow directly through the network and resolving the vanishing gradient problem. 18 layers in four residual stages (filter widths 64→128→256→512). ~11.7M parameters. Classification head: 512→4 fully-connected layer. Fastest inference of the transfer learning models at 2.85ms/sample.
+        </p>
+        <div>
+          <h3>Hyperparameters</h3>
+          <ul class="hparam-list">
+            <li><span class="k">Pretrained</span><span class="v">ImageNet</span></li>
+            <li><span class="k">LR</span><span class="v">1e-4</span></li>
+            <li><span class="k">Head</span><span class="v">512 → 4</span></li>
+            <li><span class="k">Loss</span><span class="v">CrossEntropyLoss</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="acc-chip">96.40%</div>
+          <div class="acc-label">Test Accuracy</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--muted);">
+            F1: 96.40% · Inference: 2.85ms
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VGG16 -->
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-num">Model 04 · Adel Sobhy</div>
+          <div class="model-name">VGG16</div>
+        </div>
+        <div class="model-badge mb-baseline">Transfer Learning</div>
+      </div>
+      <div class="model-body">
+        <p class="model-desc">
+          A uniform architecture of 13 convolutional layers (all 3×3 kernels) and 3 fully-connected layers, totalling 138M parameters. Stacking small convolutions approximates larger receptive fields. Classification head is replaced with a 4-class output. Dropout 0.5 in fully-connected layers. Serves as the canonical large-model baseline — second highest accuracy but highest inference time.
+        </p>
+        <div>
+          <h3>Hyperparameters</h3>
+          <ul class="hparam-list">
+            <li><span class="k">Pretrained</span><span class="v">ImageNet</span></li>
+            <li><span class="k">Optimiser</span><span class="v">SGD momentum 0.9</span></li>
+            <li><span class="k">LR</span><span class="v">1e-3</span></li>
+            <li><span class="k">Dropout</span><span class="v">0.5 (FC layers)</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="acc-chip">97.16%</div>
+          <div class="acc-label">Test Accuracy</div>
+          <div style="margin-top:1rem;font-size:12px;color:var(--muted);">
+            F1: 97.16% · Inference: 7.45ms
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EfficientNet + CBAM -->
+    <div class="model-card novel">
+      <div class="model-header">
+        <div>
+          <div class="model-num">Model 05 · Eyad Magdy</div>
+          <div class="model-name">EfficientNet-B3 + CBAM</div>
+        </div>
+        <div class="model-badge mb-novel">★ Novel Approach</div>
+      </div>
+      <div class="model-body" style="grid-template-columns:1fr;">
+        <p class="model-desc">
+          Our primary contribution combines compound-scaled EfficientNet-B3 with a hand-implemented Convolutional Block Attention Module (CBAM). The full forward pass:
+          <strong style="color:var(--heading)">ŷ = Softmax(W · GAP(CBAM(F(x))))</strong> — where F is the EfficientNet-B3 feature extractor, CBAM applies sequential channel and spatial gates, and GAP collapses the 1280-channel map before the Dropout(0.3) + Linear(4) head.
+        </p>
+
+        <div class="cbam-flow">
+          <div class="cbam-block">
+            <div class="cb-label">Stage 1</div>
+            <div class="cb-title">EfficientNet-B3 Backbone</div>
+            <div class="cb-desc">Compound scaling (depth α, width β, resolution γ) with MBConv blocks. Pre-trained on ImageNet. Outputs a 1280 × H' × W' feature map.</div>
+          </div>
+          <div class="cbam-block">
+            <div class="cb-label">Stage 2</div>
+            <div class="cb-title">Channel Attention</div>
+            <div class="cb-desc">GAP + GMP → shared MLP (reduction r=16) → element-wise sum → sigmoid scale M<sub>c</sub>. Answers: <em>which channels matter?</em></div>
+            <div class="math-block">M_c = σ(MLP(f_avg) + MLP(f_max))<br>F' = M_c ⊗ F</div>
+          </div>
+          <div class="cbam-block">
+            <div class="cb-label">Stage 3</div>
+            <div class="cb-title">Spatial Attention</div>
+            <div class="cb-desc">Avg + Max across channels → 7×7 Conv → sigmoid M<sub>s</sub>. Answers: <em>where to look?</em> The sigmoid output IS the built-in XAI heatmap.</div>
+            <div class="math-block">M_s = σ(Conv₇ₓ₇([A_avg ; A_max]))<br>F'' = M_s ⊗ F'</div>
+          </div>
+          <div class="cbam-block">
+            <div class="cb-label">Stage 4</div>
+            <div class="cb-title">Classification Head</div>
+            <div class="cb-desc">Global Average Pooling → flatten to (B, 1280) → Dropout(0.3) → Linear(1280, 4) → logits.</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div>
+            <h3>Hyperparameters</h3>
+            <ul class="hparam-list">
+              <li><span class="k">Pretrained</span><span class="v">ImageNet (B3)</span></li>
+              <li><span class="k">LR</span><span class="v">1e-4 (Adam)</span></li>
+              <li><span class="k">CBAM reduction</span><span class="v">r = 16</span></li>
+              <li><span class="k">Spatial kernel</span><span class="v">7 × 7</span></li>
+              <li><span class="k">Dropout</span><span class="v">0.3</span></li>
+              <li><span class="k">Loss</span><span class="v">CrossEntropyLoss</span></li>
+            </ul>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;">
+            <div class="acc-chip" style="font-size:2.8rem;">97.34%</div>
+            <div class="acc-label">Test Accuracy — Best Model</div>
+            <div style="margin-top:1rem;font-size:12px;color:var(--muted);">
+              F1: 97.34% · Precision: 97.35% · Recall: 97.34%<br>Inference: 6.95ms/sample
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── RESULTS ── -->
+<section id="results" class="reveal">
+  <div class="section-tag">Section 04</div>
+  <h2>Results &amp; Comparative Analysis</h2>
+
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Accuracy</th>
+        <th>Precision</th>
+        <th>Recall</th>
+        <th>F1-Score</th>
+        <th>Inference (ms)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="model-col">LNet</td>
+        <td>91.26%</td><td>91.49%</td><td>91.26%</td><td>91.19%</td><td>3.47</td>
+      </tr>
+      <tr>
+        <td class="model-col">ResNet18</td>
+        <td>96.40%</td><td>96.42%</td><td>96.40%</td><td>96.40%</td><td>2.85</td>
+      </tr>
+      <tr>
+        <td class="model-col">VGG16</td>
+        <td>97.16%</td><td>97.20%</td><td>97.16%</td><td>97.16%</td><td>7.45</td>
+      </tr>
+      <tr>
+        <td class="model-col">DenseNet121</td>
+        <td>97.31%</td><td>97.32%</td><td>97.31%</td><td>97.30%</td><td>4.53</td>
+      </tr>
+      <tr class="best-row">
+        <td class="model-col best">EfficientNet-B3 + CBAM</td>
+        <td class="best">97.34%</td>
+        <td class="best">97.35%</td>
+        <td class="best">97.34%</td>
+        <td class="best">97.34%</td>
+        <td>6.95</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:13.5px;color:var(--text2);">
+    EfficientNet-B3+CBAM achieves the highest test accuracy (97.34%) and macro F1 across all metrics. All transfer learning models substantially outperform the from-scratch LNet, confirming that ImageNet pre-training provides critical inductive biases for medical imaging. ResNet18 offers the best speed-accuracy trade-off (2.85ms, 96.40%) for latency-sensitive pipelines. The dominant failure mode across all models is <strong style="color:var(--heading)">Normal ↔ Lung Opacity</strong> confusion — consistent with radiological literature, as early-stage Lung Opacity can produce subtle diffuse haziness indistinguishable from a normal CXR even for specialists.
+  </p>
+
+  <!-- Confusion Matrices -->
+  <h3 style="margin-top:2.5rem;margin-bottom:.5rem;">Confusion Matrices</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:.5rem;">Classes: 0 = Normal · 1 = Lung Opacity · 2 = COVID-19 · 3 = Viral Pneumonia</p>
+  <div class="cm-grid">
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📊</div>
+        <div class="ph-name">lnet_confusion_matrix</div>
+      </div>
+      <div class="img-label">LNet Confusion Matrix <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📊</div>
+        <div class="ph-name">densenet_confusion_matrix</div>
+      </div>
+      <div class="img-label">DenseNet121 Confusion Matrix <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📊</div>
+        <div class="ph-name">resnet_confusion_matrix</div>
+      </div>
+      <div class="img-label">ResNet18 Confusion Matrix <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📊</div>
+        <div class="ph-name">vgg_confusion_matrix</div>
+      </div>
+      <div class="img-label">VGG16 Confusion Matrix <span>.png</span></div>
+    </div>
+    <div class="img-card" style="border-color:rgba(99,210,190,0.3);">
+      <div class="img-placeholder">
+        <div class="ph-icon">📊</div>
+        <div class="ph-name">efficientnet_confusion_matrix</div>
+      </div>
+      <div class="img-label" style="color:var(--teal);">EfficientNet-B3+CBAM Confusion Matrix <span>.png</span></div>
+    </div>
+  </div>
+
+  <!-- Loss Curves -->
+  <h3 style="margin-top:2.5rem;margin-bottom:.5rem;">Training vs. Validation Loss Curves</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:.5rem;">Monitoring for overfitting — validation loss should track training loss without diverging.</p>
+  <div class="cm-grid">
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📈</div>
+        <div class="ph-name">lnet_loss_curve</div>
+      </div>
+      <div class="img-label">LNet Loss Curve <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📈</div>
+        <div class="ph-name">densenet_loss_curve</div>
+      </div>
+      <div class="img-label">DenseNet121 Loss Curve <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📈</div>
+        <div class="ph-name">resnet_loss_curve</div>
+      </div>
+      <div class="img-label">ResNet18 Loss Curve <span>.png</span></div>
+    </div>
+    <div class="img-card">
+      <div class="img-placeholder">
+        <div class="ph-icon">📈</div>
+        <div class="ph-name">vgg_loss_curve</div>
+      </div>
+      <div class="img-label">VGG16 Loss Curve <span>.png</span></div>
+    </div>
+    <div class="img-card" style="border-color:rgba(99,210,190,0.3);">
+      <div class="img-placeholder">
+        <div class="ph-icon">📈</div>
+        <div class="ph-name">efficientnet_loss_curve</div>
+      </div>
+      <div class="img-label" style="color:var(--teal);">EfficientNet-B3+CBAM Loss Curve <span>.png</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── XAI ── -->
+<section id="xai" class="reveal">
+  <div class="section-tag">Section 05</div>
+  <h2>Explainable AI — EfficientNet-B3 + CBAM</h2>
+
+  <div class="xai-intro">
+    <h3>How CBAM produces built-in saliency maps</h3>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:.75rem;">
+      Unlike Grad-CAM which requires post-hoc gradient computation, the CBAM Spatial Attention gate produces a native saliency map M<sub>s</sub> ∈ ℝ<sup>1×H×W</sup> as a direct output of its forward pass. This sigmoid-activated map encodes which spatial locations the model weighted most heavily when making its prediction — requiring zero additional overhead at inference time.
+    </p>
+    <div class="math-block">
+      M_s = σ( Conv₇ₓ₇( [ AvgPool_C(F') ; MaxPool_C(F') ] ) )<br>
+      F'' = M_s ⊗ F'  ← the scale map IS the XAI heatmap
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin:0;">
+      The 7×7 convolution kernel is deliberately large to capture long-range spatial context — bilateral, diffuse opacity patterns in COVID-19 span large portions of the lung field and require a wide receptive field for reliable spatial gating. Overlaying M<sub>s</sub> on the original CXR allows clinicians to verify that the model's attention falls within pathological lung regions rather than on scanner borders or background artefacts.
+    </p>
+  </div>
+
+  <div class="xai-grid">
+    <!-- XAI 1 -->
+    <div class="xai-card">
+      <div class="xai-placeholder">
+        <div class="ph-icon">🔬</div>
+        <div class="ph-name">xai1</div>
+      </div>
+      <div class="xai-card-body">
+        <div class="xai-num">XAI Result 01</div>
+        <h4>Spatial Attention Heatmap — Sample 1</h4>
+        <p>CBAM spatial attention overlay on a chest X-ray. Warmer regions indicate areas the model weighted most heavily in its classification decision. Attention should concentrate on lung parenchyma, particularly peripheral zones in COVID-19 cases.</p>
+      </div>
+    </div>
+
+    <!-- XAI 2 -->
+    <div class="xai-card">
+      <div class="xai-placeholder">
+        <div class="ph-icon">🔬</div>
+        <div class="ph-name">xai2</div>
+      </div>
+      <div class="xai-card-body">
+        <div class="xai-num">XAI Result 02</div>
+        <h4>Spatial Attention Heatmap — Sample 2</h4>
+        <p>Second XAI result showing the model's spatial focus for a different class or patient. Comparing attention patterns across classes reveals whether the model has learned clinically meaningful, class-specific radiological features.</p>
+      </div>
+    </div>
+
+    <!-- XAI 3 -->
+    <div class="xai-card">
+      <div class="xai-placeholder">
+        <div class="ph-icon">🔬</div>
+        <div class="ph-name">xai3</div>
+      </div>
+      <div class="xai-card-body">
+        <div class="xai-num">XAI Result 03</div>
+        <h4>Spatial Attention Heatmap — Sample 3</h4>
+        <p>Third XAI result. If the model focuses on scanner borders or background regions rather than lung tissue, it signals that predictions may be driven by dataset artefacts — the key failure mode identified in the Siddiqi &amp; Javaid (2024) survey.</p>
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size:13px;color:var(--text2);padding:1rem;background:var(--surface);border-radius:8px;border-left:2px solid var(--teal);">
+    <strong style="color:var(--heading);">Why this matters:</strong> The 2024 survey by Siddiqi &amp; Javaid documented that some high-accuracy CXR models achieved AUC 0.88 with the entire lung region <em>occluded</em> — proving they attended to background scanner artefacts rather than pathological tissue. CBAM's built-in saliency map allows direct verification that our 97.34%-accurate model is attending to the right anatomical structures, adding clinical trustworthiness beyond the accuracy number alone.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── LITERATURE ── -->
+<section id="literature" class="reveal">
+  <div class="section-tag">Section 06</div>
+  <h2>Literature Review</h2>
+
+  <div class="lit-cards">
+    <div class="lit-card">
+      <div class="lit-meta">EL Asnaoui, Chawki &amp; Idri · 2020</div>
+      <h3>Multi-Architecture Benchmark on CXR Classification</h3>
+      <p>Fine-tuned nine DCNN architectures (VGG16, VGG19, InceptionV3, Xception, ResNet50, Inception ResNet V2, DenseNet201, MobileNet V2 + custom CNN) under identical conditions on the 5,856-image Kermany binary dataset. Key finding: ResNet50 (96.61%) and MobileNet V2 (96.27%) form the top tier, while Xception showed severe overfitting (95.45% train vs 69.03% val).</p>
+      <span class="lit-tag lt-acc">ResNet50 top: 96.61%</span>
+      <span class="lit-tag lt-lim">Binary only · No explainability</span>
+      <span class="lit-tag lt-rel">Justifies our residual architecture selection</span>
+    </div>
+    <div class="lit-card">
+      <div class="lit-meta">Siddiqi &amp; Javaid · 2024</div>
+      <h3>Comprehensive Survey of 140 DL Pneumonia Studies (2020–2023)</h3>
+      <p>Meta-analysis taxonomising custom CNNs (52), transfer learning (39), hybrid (25), and ensemble (12) models. Critical finding: a model achieved AUC 0.88 with the entire lung occluded, demonstrating that many high-accuracy results may reflect scanner artefacts rather than genuine pathological recognition. Vision Transformers identified as highest-potential frontier.</p>
+      <span class="lit-tag lt-acc">ViT: 94.96–99.39%</span>
+      <span class="lit-tag lt-lim">Many results not externally validated</span>
+      <span class="lit-tag lt-rel">Motivates our CBAM XAI integration</span>
+    </div>
+    <div class="lit-card">
+      <div class="lit-meta">Nawaz et al. · 2023</div>
+      <h3>ResNet101 + Classical ML Hybrid for COVID-19 Triage</h3>
+      <p>Decouples deep feature extraction from classification: ResNet101 (ImageNet pretrained) outputs average-pool features fed into a linear SVM or KNN, rather than a Softmax head. ResNet101-SVM achieves 98.56% COVID-19 accuracy and AUC 1.00 for viral class, consistently outperforming end-to-end Softmax on datasets under 7,000 images.</p>
+      <span class="lit-tag lt-acc">SVM: 98.56% COVID-19</span>
+      <span class="lit-tag lt-lim">No Grad-CAM · Small dataset</span>
+      <span class="lit-tag lt-rel">Two-stage feature extraction inspiration</span>
+    </div>
+    <div class="lit-card">
+      <div class="lit-meta">Chauhan, Gupta &amp; Doja · 2025</div>
+      <h3>LightPneumoNet — Lightweight CNN for Edge Deployment</h3>
+      <p>Custom 4-block CNN (388K parameters, 1.48MB) trained from scratch with grayscale input and class weights (2.0 Normal, 1.2 Pneumonia). Achieves 94.23% accuracy and 99.49% recall on the Kermany test set — matching ResNet152V2 (83.8M params) on recall. Demonstrates that extreme efficiency with clinical priority encoding can match models 200× larger.</p>
+      <span class="lit-tag lt-acc">388K params · 99.49% recall</span>
+      <span class="lit-tag lt-lim">Binary only · No external validation</span>
+      <span class="lit-tag lt-rel">Direct inspiration for our LNet baseline</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <strong>Lung Disease Detection — CS363 Machine Learning</strong><br><br>
+  October University for Modern Sciences and Arts (MSA) · Faculty of Computer Science<br><br>
+  Eyad Magdy 245479 · Adel Sobhy 240095 · Hana Ayman 240245 · Mohamed Salah 247151 · Serag Eldin 245083<br><br>
+  Dataset: COVID-19 Radiography Database — Chowdhury et al. (2020), Rahman et al. (2020)
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Support png, jpg, jpeg
+document.querySelectorAll('.img-placeholder, .xai-placeholder').forEach(ph => {
+
+  const nameEl = ph.querySelector('.ph-name');
+  if (!nameEl) return;
+
+  const name = nameEl.textContent.trim();
+
+  const extensions = ['png', 'jpg', 'jpeg'];
+
+  function tryNext(index = 0) {
+
+    if (index >= extensions.length) return;
+
+    const imgPath = `${name}.${extensions[index]}`;
+
+    const probe = new Image();
+
+    probe.onload = () => {
+
+      const realImg = document.createElement('img');
+
+      realImg.src = imgPath;
+      realImg.alt = name;
+
+      realImg.style.width = '100%';
+      realImg.style.display = 'block';
+      realImg.style.aspectRatio = '827/217';
+      realImg.style.objectFit = 'contain';
+      realImg.style.background = 'var(--surface)';
+
+      ph.parentNode.replaceChild(realImg, ph);
+    };
+
+    probe.onerror = () => {
+      tryNext(index + 1);
+    };
+
+    probe.src = imgPath;
+  }
+
+  tryNext();
+});
+</script>
+</body>
+</html>
