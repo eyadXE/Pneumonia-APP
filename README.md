@@ -5,7 +5,7 @@
 > **TAs:** Eng. Omnia Fawzy · Eng. Youssef Araby · Eng. Mazen Ashraf · Eng. Ahmed Yasser
 
 ---
-
+## Web : https://huggingface.co/spaces/eyad222/Pnu_App
 ## 👥 Team
 
 | Name | ID | Model |
